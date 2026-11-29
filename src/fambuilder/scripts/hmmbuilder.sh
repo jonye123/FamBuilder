@@ -40,6 +40,11 @@ if [[ ! -d "$input_dir" ]]; then
     exit 1
 fi
 
+# Rebuild output_dir from scratch. If a previous attempt at this same
+# iteration already ran (e.g. a checkpoint --resume retrying a step),
+# stale .hmm files here would get concatenated into the pressed library
+# by run_all.sh alongside this run's output rather than being replaced.
+rm -rf "$output_dir"
 mkdir -p "$output_dir"
 
 # --- Check dependencies ---

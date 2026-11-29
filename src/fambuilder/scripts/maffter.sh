@@ -67,6 +67,11 @@ if ! command -v md5sum &> /dev/null; then
     exit 1
 fi
 
+# Rebuild output_dir from scratch. If a previous attempt at this same
+# iteration already ran (e.g. a checkpoint --resume retrying a step),
+# stale MSA files here would still get picked up by hmmbuilder.sh's
+# directory scan even for fragments that no longer exist this time.
+rm -rf "$output_dir"
 mkdir -p "$output_dir"
 
 # --- Build a checksum -> previous HOG id map in one pass ---

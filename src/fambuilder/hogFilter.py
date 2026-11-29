@@ -301,7 +301,13 @@ def copy_filtered_hogs(hog_stats_df, hog_directory, output_dir, min_species, min
     Copy HOG FASTA files that pass the filter into output_dir.
     Handles both N0-prefixed and plain filenames, and suffixed files (HOG001-1.fasta).
     """
-    os.makedirs(output_dir, exist_ok=True)
+    # Rebuild output_dir from scratch. If a previous attempt at this same
+    # iteration already ran (e.g. a checkpoint --resume retrying a step),
+    # leftover files here would silently mix with this run's output rather
+    # than being replaced by it.
+    if os.path.exists(output_dir):
+        shutil.rmtree(output_dir)
+    os.makedirs(output_dir)
     count_kept = 0
 
     for _, row in hog_stats_df.iterrows():
